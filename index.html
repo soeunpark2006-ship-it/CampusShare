@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusShare - 대학생 중고 전공서적 & 강의 노트 공유 플랫폼</title>
+  <meta name="description" content="우리 학교 학생들과 전공서적을 빠르고 저렴하게 거래하고, 에이플러스 족보와 요약본 강의 노트를 손쉽게 다운로드받아 학습 효율을 극대화해 보세요!">
+  
+  <!-- FontAwesome 아이콘 및 Google Font 연결 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-light">
+  <!-- 배경 글로우 데코레이션 -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- 상단 헤더 -->
+  <header>
+    <div class="header-container">
+      <!-- 로고 -->
+      <div class="logo-section" id="btnLogo">
+        <span class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+        <span>CampusShare</span>
+      </div>
+
+      <!-- 통합 검색창 -->
+      <div class="search-bar-container">
+        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="searchInput" placeholder="책 제목, 과목명, 교수명, 학과로 검색해보세요...">
+      </div>
+
+      <!-- 내비게이션 -->
+      <nav class="nav-menu">
+        <span class="nav-item active" id="navBooks" data-target="books"><i class="fa-solid fa-book-bookmark"></i> 전공서적 장터</span>
+        <span class="nav-item" id="navNotes" data-target="notes"><i class="fa-solid fa-file-signature"></i> 강의 노트 공유</span>
+        <span class="nav-item" id="navMypage" data-target="mypage"><i class="fa-solid fa-user-gear"></i> 마이페이지</span>
+      </nav>
+
+      <!-- 사용자 컨트롤 및 테마 토글 -->
+      <div class="user-controls">
+        <button class="theme-toggle-btn" id="themeToggleBtn" aria-label="테마 전환">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        
+        <!-- 로그인 안 됨 상태 -->
+        <button class="btn btn-primary" id="btnAuthOpen"><i class="fa-solid fa-right-to-bracket"></i> 로그인 / 가입</button>
+        
+        <!-- 로그인 됨 상태 (기본 숨김) -->
+        <div class="user-profile-btn" id="userProfileDropdown" style="display: none;">
+          <div class="avatar" id="headerAvatar">CS</div>
+          <span id="headerUserName">사용자</span>
+          <i class="fa-solid fa-chevron-down" style="font-size: 0.8rem; margin-left: 2px;"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 뷰 렌더링 컨테이너 -->
+  <main id="app">
+    <!-- JS 라우팅에 의해 이곳에 동적으로 템플릿 화면이 그려집니다. -->
+  </main>
+
+  <!-- 푸터 -->
+  <footer>
+    <div class="footer-container">
+      <p>&copy; 2026 CampusShare. 모든 권한 보유. SW프로그래밍의 기초 기말고사 대체과제</p>
+      <p>개발자: 2026131625 언어학과 박소은</p>
+    </div>
+  </footer>
+
+  <!-- ==================== 모달 레이아웃 정의 ==================== -->
+
+  <!-- 1. 로그인 / 회원가입 모달 -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="authModalTitle">로그인</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- 로그인 폼 -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginStudentId">학번</label>
+            <input type="text" id="loginStudentId" class="form-control" placeholder="학번 10자리를 입력해 주세요" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">비밀번호</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="비밀번호를 입력해 주세요" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">로그인</button>
+          <p class="text-center mt-4" style="font-size: 0.9rem; color: var(--text-secondary);">
+            처음이신가요? <a href="#" id="toggleToSignup" style="color: var(--color-primary); font-weight: 600;">회원가입 하기</a>
+          </p>
+        </form>
+
+        <!-- 회원가입 폼 (기본 숨김) -->
+        <form id="signupForm" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signupStudentId">학번</label>
+              <input type="text" id="signupStudentId" class="form-control" placeholder="예: 2026131625" required>
+            </div>
+            <div class="form-group">
+              <label for="signupName">이름</label>
+              <input type="text" id="signupName" class="form-control" placeholder="실명을 입력해 주세요" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">이메일 주소</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="email" id="signupEmail" class="form-control" placeholder="email@univ.ac.kr" required>
+              <button type="button" class="btn btn-secondary" id="btnSendVerifyCode" style="white-space: nowrap;">인증코드 전송</button>
+            </div>
+          </div>
+          <div class="form-group" id="verifyCodeGroup" style="display: none;">
+            <label for="signupVerifyCode">이메일 인증코드 입력</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input type="text" id="signupVerifyCode" class="form-control" placeholder="전송된 6자리 코드">
+              <button type="button" class="btn btn-success" id="btnConfirmVerifyCode" style="white-space: nowrap;">인증 확인</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="signupDepartment">학과</label>
+              <input type="text" id="signupDepartment" class="form-control" placeholder="학과 입력 (예: 언어학과)" required>
+            </div>
+            <div class="form-group">
+              <label for="signupGrade">학년</label>
+              <select id="signupGrade" class="form-control" required>
+                <option value="1학년">1학년</option>
+                <option value="2학년" selected>2학년</option>
+                <option value="3학년">3학년</option>
+                <option value="4학년">4학년</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">비밀번호</label>
+            <input type="password" id="signupPassword" class="form-control" placeholder="비밀번호 설정" required>
+          </div>
+          <div class="form-group">
+            <label for="signupPasswordConfirm">비밀번호 확인</label>
+            <input type="password" id="signupPasswordConfirm" class="form-control" placeholder="비밀번호 다시 입력" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">회원가입 완료</button>
+          <p class="text-center mt-4" style="font-size: 0.9rem; color: var(--text-secondary);">
+            이미 계정이 있으신가요? <a href="#" id="toggleToLogin" style="color: var(--color-primary); font-weight: 600;">로그인 하기</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 전공서적 판매 등록 모달 -->
+  <div class="modal-overlay" id="bookUploadModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">전공서적 판매글 등록</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="bookUploadForm">
+          <div class="form-group">
+            <label for="bookTitle">책 제목</label>
+            <input type="text" id="bookTitle" class="form-control" placeholder="전공 서적의 공식 도서명을 적어주세요" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookSubject">과목명</label>
+              <input type="text" id="bookSubject" class="form-control" placeholder="예: 언어학개론" required>
+            </div>
+            <div class="form-group">
+              <label for="bookProfessor">담당 교수명</label>
+              <input type="text" id="bookProfessor" class="form-control" placeholder="예: 이영희" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookDepartment">전공 학과</label>
+              <input type="text" id="bookDepartment" class="form-control" placeholder="예: 언어학과" required>
+            </div>
+            <div class="form-group">
+              <label for="bookStatus">책 상태</label>
+              <select id="bookStatus" class="form-control">
+                <option value="최상">최상 (미개봉/새책 수준)</option>
+                <option value="상" selected>상 (낙서 없고 깨끗함)</option>
+                <option value="중">중 (일부 연필 필기/사용감 있음)</option>
+                <option value="하">하 (형광펜, 볼펜 필기 많음)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookPrice">판매 가격 (₩)</label>
+              <input type="number" id="bookPrice" class="form-control" placeholder="가격을 입력하세요" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="bookImage">도서 이미지 선택</label>
+              <select id="bookImage" class="form-control">
+                <option value="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&q=80&w=500">인디고색 전공 서적 표지</option>
+                <option value="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&q=80&w=500">IT 코딩 책 이미지</option>
+                <option value="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&q=80&w=500">두꺼운 교재 이미지</option>
+                <option value="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&q=80&w=500">나무 위 열린 책 이미지</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bookDescription">도서 상세 설명</label>
+            <textarea id="bookDescription" class="form-control" placeholder="책 상태(필기 흔적, 얼룩 등), 선호 거래 장소 및 시간 등을 자세히 남겨주세요." required></textarea>
+          </div>
+          <div class="modal-footer" style="padding-bottom: 0;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">취소</button>
+            <button type="submit" class="btn btn-primary">등록 완료</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 강의 노트 업로드 모달 -->
+  <div class="modal-overlay" id="noteUploadModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">강의 노트 및 족보 공유</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="noteUploadForm">
+          <div class="form-group">
+            <label for="noteTitle">자료명</label>
+            <input type="text" id="noteTitle" class="form-control" placeholder="자료의 특징이 드러나는 제목을 적어주세요" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="noteSubject">과목명</label>
+              <input type="text" id="noteSubject" class="form-control" placeholder="예: 언어학개론" required>
+            </div>
+            <div class="form-group">
+              <label for="noteProfessor">담당 교수명</label>
+              <input type="text" id="noteProfessor" class="form-control" placeholder="예: 이영희" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="noteDepartment">관련 학과</label>
+              <input type="text" id="noteDepartment" class="form-control" placeholder="예: 언어학과" required>
+            </div>
+            <div class="form-group">
+              <label for="noteSemester">수강 학기</label>
+              <input type="text" id="noteSemester" class="form-control" placeholder="예: 2026학년도 1학기" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="noteFile">PDF 파일 업로드 (모의)</label>
+            <input type="file" id="noteFile" class="form-control" accept=".pdf" required>
+            <small style="color: var(--text-muted); margin-top: 0.25rem; display: block;">실제 서버 업로드는 모의 처리되며, 업로드 완료 시 다운로드 페이지가 즉시 활성화됩니다.</small>
+          </div>
+          <div class="form-group">
+            <label for="noteDescription">자료 핵심 요약 및 소개</label>
+            <textarea id="noteDescription" class="form-control" placeholder="자료의 핵심 범위, 성적 증명(A+인증 등), 시험 대비 팁 등을 작성해 주시면 높은 평가를 받을 수 있습니다." required></textarea>
+          </div>
+          <div class="modal-footer" style="padding-bottom: 0;">
+            <button type="button" class="btn btn-secondary modal-close-trigger">취소</button>
+            <button type="submit" class="btn btn-primary">업로드 완료</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 채팅 모달 (1:1 실감 채팅방) -->
+  <div class="modal-overlay" id="chatModal">
+    <div class="modal-content chat-modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="chatTargetName">판매자 대화방</h3>
+          <span style="font-size: 0.8rem; color: var(--text-secondary);" id="chatRelTitle">책: 언어학개론</span>
+        </div>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="chat-modal-body">
+        <!-- 메시지 리스트 영역 -->
+        <div class="chat-messages-container" id="chatMessages">
+          <!-- 대화 내용 동적 로드 -->
+        </div>
+        <!-- 입력 창 -->
+        <div class="chat-input-bar">
+          <input type="text" id="chatInputText" placeholder="판매자에게 메시지를 보내보세요. 매너 거래 필수!">
+          <button class="btn btn-primary" id="btnChatSend" style="padding: 0.75rem 1.25rem;"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 평점 및 후기 작성 모달 -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">평가 및 후기 남기기</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- 대상 정보 출력용 -->
+        <div class="mb-4" id="reviewTargetInfo" style="font-weight: 600; font-size: 1.05rem;">
+          자료명: 현대 언어학의 이해
+        </div>
+        
+        <div class="form-group">
+          <label>평가 점수 선택</label>
+          <div class="star-rating-input" id="starRatingSelect">
+            <span data-val="1"><i class="fa-solid fa-star"></i></span>
+            <span data-val="2"><i class="fa-solid fa-star"></i></span>
+            <span data-val="3"><i class="fa-solid fa-star"></i></span>
+            <span data-val="4"><i class="fa-solid fa-star"></i></span>
+            <span data-val="5" class="active"><i class="fa-solid fa-star"></i></span>
+          </div>
+          <span id="starScoreLabel" style="font-weight: 700; color: var(--color-warning);">5점 (최고에요!)</span>
+        </div>
+
+        <div class="form-group" id="reviewTextGroup">
+          <label for="reviewContentText">후기 내용</label>
+          <textarea id="reviewContentText" class="form-control" placeholder="거래 만족도나 자료의 퀄리티에 대한 후기를 3자 이상 적어주세요."></textarea>
+        </div>
+
+        <div class="modal-footer" style="padding-bottom: 0;">
+          <button type="button" class="btn btn-secondary modal-close-trigger">취소</button>
+          <button type="button" class="btn btn-primary" id="btnSubmitReview">후기 등록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 데이터 모듈 및 앱 로직 연결 -->
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
